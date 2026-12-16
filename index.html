@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Moto Drag Race 3D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- NAME SCREEN -->
+  <div id="nameScreen" class="screen active">
+    <div class="name-panel">
+      <div class="logo">🏍️ MOTO DRAG</div>
+      <div class="subtitle">Enter your racer name</div>
+      <input id="nameInput" type="text" maxlength="16" placeholder="Your racer name..." autocomplete="off">
+      <button data-action="saveName" class="btn btn-primary">START ENGINE 🔥</button>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <div id="menu" class="screen">
+    <div class="logo">🏍️ MOTO DRAG</div>
+    <div class="player-tag">🏁 <span class="player-name"></span></div>
+    <div class="coins-badge">💰 <span class="coins-val">0</span></div>
+    <div class="distance-select">
+      <button data-distance="201">201m</button>
+      <button data-distance="400" class="active">400m</button>
+      <button data-distance="501">501m</button>
+    </div>
+    <button data-action="race" class="btn btn-primary">🏁 RACE</button>
+    <button data-action="garage" class="btn">🔧 GARAGE</button>
+  </div>
+
+  <!-- GARAGE -->
+  <div id="garage" class="screen">
+    <div class="garage-header">
+      <div class="garage-title">🔧 GARAGE</div>
+      <div class="coins-badge">💰 <span class="coins-val">0</span></div>
+    </div>
+    <div class="bike-tag">🏍️ NINJA SS <span class="bike-tag-accent">DEFAULT</span></div>
+    <div class="panels">
+      <div class="panel">
+        <h3>⚡ MODIFIKASI</h3>
+        <label>Warna <input type="color" id="colorPicker"></label>
+        <label>Exhaust
+          <select id="exhaustSelect">
+            <option value="0">Short</option>
+            <option value="1">Long</option>
+          </select>
+        </label>
+        <label>Ukuran Roda
+          <select id="wheelSelect">
+            <option value="0.8">Kecil</option>
+            <option value="1">Sedang</option>
+            <option value="1.2">Besar</option>
+          </select>
+        </label>
+        <label>Spoiler <input type="checkbox" id="spoilerCheck"></label>
+      </div>
+      <div class="panel">
+        <h3>🔧 UPGRADE MESIN</h3>
+        <div class="upgrade">
+          <div>
+            <div class="upgrade-name">⚡ Speed</div>
+            <div class="upgrade-stats"><span class="lv" id="speedLv">1</span> / 5</div>
+          </div>
+          <button data-action="upgrade" data-type="speed" class="btn-sm">UPGRADE</button>
+        </div>
+        <div class="upgrade">
+          <div>
+            <div class="upgrade-name">🚀 Accel</div>
+            <div class="upgrade-stats"><span class="lv" id="accelLv">1</span> / 5</div>
+          </div>
+          <button data-action="upgrade" data-type="accel" class="btn-sm">UPGRADE</button>
+        </div>
+        <div class="upgrade">
+          <div>
+            <div class="upgrade-name">🎯 Handling</div>
+            <div class="upgrade-stats"><span class="lv" id="handlingLv">1</span> / 5</div>
+          </div>
+          <button data-action="upgrade" data-type="handling" class="btn-sm">UPGRADE</button>
+        </div>
+      </div>
+    </div>
+    <button data-action="back" class="btn">← BACK</button>
+  </div>
+
+  <!-- RACE -->
+  <div id="race" class="screen">
+    <div class="hud-top">
+      <div class="hud-block time-block">
+        <div class="hud-label">ELAPSED TIME</div>
+        <div class="hud-value" id="timeVal">0.000</div>
+      </div>
+      <div class="hud-block dist-block">
+        <div class="hud-label" id="distLabel">0 / 400 m</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="distBar"></div>
+          <div class="progress-marker player" id="playerMarker"></div>
+          <div class="progress-marker rival" id="rivalMarker"></div>
+        </div>
+      </div>
+      <div class="hud-block coins-block">
+        <div class="hud-label">COINS</div>
+        <div class="hud-value" id="raceCoins">0</div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <button class="hud-btn cam-btn" data-action="cycleCamera" type="button">
+        <div class="cam-icon">📷</div>
+        <div class="cam-label" id="camLabel">CHASE</div>
+      </button>
+
+      <div class="speedo-wrap">
+        <svg class="speedo-svg" viewBox="0 0 220 220">
+          <circle cx="110" cy="110" r="95" fill="none" stroke="#1a1a2e" stroke-width="14"/>
+          <circle id="speedArc" cx="110" cy="110" r="95" fill="none"
+            stroke="url(#speedGrad)" stroke-width="14"
+            stroke-dasharray="0 597" stroke-linecap="round"
+            transform="rotate(135 110 110)"/>
+          <line id="needle" x1="110" y1="110" x2="110" y2="30" stroke="#ff3355"
+            stroke-width="5" stroke-linecap="round"
+            transform="rotate(-135 110 110)"/>
+          <circle cx="110" cy="110" r="12" fill="#ff3355"/>
+          <circle cx="110" cy="110" r="6" fill="#1a1a2e"/>
+          <text x="110" y="170" fill="#fff" font-size="46" font-weight="900"
+            text-anchor="middle" id="speedNum">0</text>
+          <text x="110" y="193" fill="#00d4ff" font-size="12" font-weight="700"
+            text-anchor="middle" letter-spacing="3">KM/H</text>
+          <defs>
+            <linearGradient id="speedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#00d4ff"/>
+              <stop offset="50%" stop-color="#39ff14"/>
+              <stop offset="100%" stop-color="#ff3355"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </div>
+
+    <div class="touch-controls">
+      <button class="touch-btn brake" id="brakeBtn" type="button">
+        <div class="touch-icon">🛑</div>
+        <div class="touch-label">REM</div>
+      </button>
+      <button class="touch-btn gas" id="gasBtn" type="button">
+        <div class="touch-icon">🔥</div>
+        <div class="touch-label">GAS</div>
+      </button>
+    </div>
+
+    <button data-action="exitRace" class="btn-exit">✕</button>
+  </div>
+
+  <!-- COUNTDOWN -->
+  <div id="countdown"></div>
+
+  <!-- RESULT -->
+  <div id="result" class="screen">
+    <div id="resultTitle"></div>
+    <div class="timeslip">
+      <div class="timeslip-header">📋 TIMESLIP</div>
+      <table class="timeslip-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th class="p-col">🏍️ <span id="tsPlayerName">YOU</span></th>
+            <th class="r-col">🏍️ <span id="tsRivalName">RIVAL</span></th>
+          </tr>
+        </thead>
+        <tbody id="tsBody"></tbody>
+      </table>
+    </div>
+    <div class="btn-row">
+      <button data-action="back" class="btn">← Menu</button>
+      <button data-action="rematch" class="btn btn-primary">🔁 Rematch</button>
+    </div>
+  </div>
+
+  <script type="importmap">
+  { "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js" } }
+  </script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
